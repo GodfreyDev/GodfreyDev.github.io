@@ -1,104 +1,133 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090f21">
-<title>Mana-Festo | Godfrey Games</title>
-<link rel="icon" href="crest.png">
-<style>
-*{box-sizing:border-box}
-body{margin:0;color:#f5eddb;background:#090f21;font:15px system-ui,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
-header{display:flex;align-items:center;gap:12px;padding:7px max(14px,3vw);border-bottom:1px solid #a8895159;background:linear-gradient(110deg,#15203a,#0b1021)}
-header img{width:48px;height:48px;object-fit:contain}
-h1{font:small-caps 24px Georgia,serif;letter-spacing:.05em;margin:0}
-button{font:600 14px system-ui;color:#ffe3a7;background:#242339;border:1px solid #c8a366;border-radius:7px;padding:9px 14px;display:flex;gap:9px;align-items:center;cursor:pointer;margin-left:auto}
-button:hover,button:focus-visible{background:#47394a;outline:2px solid #ffe3a7;outline-offset:2px}
-#stage{position:relative;min-height:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(#070e20ab,#060c1ddd),url(hall.png) center/cover;isolation:isolate}
-#frame{position:relative;box-shadow:0 0 0 1px #d2ac68aa,0 12px 60px #0009;background:#0b1228}
-canvas{display:block;width:100%;height:100%;outline:none}
-#loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:linear-gradient(#07102866,#070e20e8),url(hall.png) center/cover}
-#loading img{width:min(32vw,30vh,245px);height:min(32vw,30vh,245px);object-fit:contain;filter:drop-shadow(0 6px 18px #0009)}
-progress{appearance:none;width:min(50vw,310px);height:6px;border:none;background:#283858;accent-color:#76d9e9}
-progress::-webkit-progress-bar{background:#283858}
-progress::-webkit-progress-value{background:linear-gradient(90deg,#448cb6,#aefaff)}
-#message{position:absolute;top:5%;max-width:90%;padding:12px 18px;background:#361f2a;color:white;border:1px solid #e7bc70;border-radius:6px;overflow-wrap:anywhere;max-height:80%;overflow:auto}
-#leave{position:absolute;top:6px;right:6px;font-size:12px;padding:6px;opacity:.35}
-#leave:hover,#leave:focus{opacity:1}
-[hidden]{display:none!important}
-.expanded header{display:none}
-.expanded #stage{position:fixed;inset:0;background:#040710}
-@media(max-width:500px),(max-height:540px){header{padding:4px 8px;gap:6px}header img{width:32px;height:32px}h1{font-size:18px}button{font-size:12px;padding:6px 9px}}
-</style>
-</head>
-<body>
-<header><img src="crest.png" alt=""><h1>Mana-Festo</h1>
-<button id="full" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 6V1H6 M10 1H15V6 M15 10V15H10 M6 15H1V10"/></svg>Fullscreen</button></header>
-<main id="stage">
-<div id="frame">
-<canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="Mana-Festo game"></canvas>
-<div id="loading"><img src="crest.png" alt=""><progress max="1" value="0" aria-label="Game loading"></progress><span id="status">Loading Mana-Festo…</span></div>
-</div>
-<button id="leave" hidden>Exit fullscreen</button>
-<div id="message" role="alert" hidden></div>
-</main>
-<script>
-const el=id=>document.getElementById(id);
-const stage=el('stage'),frame=el('frame'),canvas=el('unity-canvas'),leave=el('leave');
-function fit(){
-  const pad=document.body.classList.contains('expanded')?0:Math.min(24,stage.clientHeight*.035);
-  const width=Math.max(1,Math.min(stage.clientWidth-pad,(stage.clientHeight-pad)*1.6));
-  frame.style.width=width+'px';
-  frame.style.height=width/1.6+'px';
-}
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Unity Web Player | Mana-Festo - Production</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">Mana-Festo - Production</div>
+      </div>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
 
-window.addEventListener('resize',fit);
-fit();
-function expand(active){
-  document.body.classList.toggle('expanded',active);
-  leave.hidden=!active;
-  fit();
-  canvas.focus({preventScroll:true});
-}
-function sync(){expand(!!(document.fullscreenElement||document.webkitFullscreenElement))}
-document.addEventListener('fullscreenchange',sync);
-document.addEventListener('webkitfullscreenchange',sync);
-el('full').onclick=async()=>{
-  const request=stage.requestFullscreen||stage.webkitRequestFullscreen;
-  try{if(request){await request.call(stage);return}}catch(e){console.warn(e)}
-  leave.textContent='Exit window fit';
-  expand(true);
-};
-leave.onclick=()=>{
-  if(document.fullscreenElement)document.exitFullscreen();
-  else if(document.webkitFullscreenElement)document.webkitExitFullscreen();
-  else expand(false);
-};
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!leave.hidden)leave.click()},true);
-function fail(error){
-  el('message').textContent='Game could not load. Refresh to retry. '+error;
-  el('message').hidden=false;
-}
-const asset=suffix=>'Build/Web-GitHub.'+suffix+'?v=1798667698966';
-const config={
-  dataUrl:asset('data'),frameworkUrl:asset('framework.js'),codeUrl:asset('wasm'),
-  streamingAssetsUrl:'StreamingAssets',companyName:'Godfrey Games',
-  productName:'Mana-Festo - Production',productVersion:'1.16',
-  showBanner:(msg,type)=>type==='error'?fail(msg):console.warn(msg)
-};
-const loader=document.createElement('script');
-loader.src=asset('loader.js');
-loader.onerror=()=>fail('Unity loader unavailable.');
-loader.onload=async()=>{
-  try{
-    await createUnityInstance(canvas,config,p=>{
-      document.querySelector('progress').value=p;
-      el('status').textContent='Loading Mana-Festo  '+Math.round(p*100)+'%';
-    });
-    el('loading').hidden=true;
-    canvas.focus({preventScroll:true});
-  }catch(e){fail(e)}
-};
-document.body.appendChild(loader);
-</script>
-</body></html>
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      // Modify or remove this function to customize the visually presented
+      // way that non-critical warnings and error messages are presented to the
+      // user.
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/Web-GitHub.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/Web-GitHub.data.unityweb",
+        frameworkUrl: buildUrl + "/Web-GitHub.framework.js.unityweb",
+        codeUrl: buildUrl + "/Web-GitHub.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Godfrey Games",
+        productName: "Mana-Festo - Production",
+        productVersion: "1.16",
+        showBanner: unityShowBanner,
+        // errorHandler: function(err, url, line) {
+        //    alert("error " + err + " occurred at line " + line);
+        //    // Return 'true' if you handled this error and don't want Unity
+        //    // to process it further, 'false' otherwise.
+        //    return true;
+        // },
+      };
+
+      // By default, Unity keeps WebGL canvas render target size matched with
+      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+      // Set this to false if you want to decouple this synchronization from
+      // happening inside the engine, and you would instead like to size up
+      // the canvas DOM size and WebGL render target sizes yourself.
+      // config.matchWebGLToCanvasSize = false;
+
+      // If you would like all file writes inside Unity Application.persistentDataPath
+      // directory to automatically persist so that the contents are remembered when
+      // the user revisits the site the next time, uncomment the following line:
+      // config.autoSyncPersistentDataPath = true;
+      // This autosyncing is currently not the default behavior to avoid regressing
+      // existing user projects that might rely on the earlier manual
+      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+      // expected to change.
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style: fill the whole browser client area with the game canvas:
+
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+
+
+      } else {
+        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+        canvas.style.width = "960px";
+        canvas.style.height = "600px";
+      }
+
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+              }).then((unityInstance) => {
+                document.querySelector("#unity-loading-bar").style.display = "none";
+                document.querySelector("#unity-fullscreen-button").onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
+
+              }).catch((message) => {
+                alert(message);
+              });
+            };
+
+      document.body.appendChild(script);
+
+    </script>
+  </body>
+</html>
