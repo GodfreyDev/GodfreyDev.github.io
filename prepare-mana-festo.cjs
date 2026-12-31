@@ -1,0 +1,15 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const dir=path.join(__dirname,'mana-festo');
+const file=path.join(dir,'Build','Web-GitHub.data.unityweb');
+const bytes=fs.readFileSync(file);
+const mid=Math.ceil(bytes.length/2);
+if(mid>=100*1024*1024)throw Error('Increase chunk count before publishing');
+for(const i of [0,1])fs.writeFileSync(file+'.part'+i, bytes.subarray(mid*i,mid*(i+1)));
+const parts=[0,1].map(i=>fs.readFileSync(file+'.part'+i));
+if(!Buffer.concat(parts).equals(bytes))throw Error('Split failed');
+const index=path.join(dir,'index.html');
+const html=fs.readFileSync(index,'utf8');
+if(!html.includes('async function loadGameData()'))throw Error('Restore custom index.html first');
+fs.writeFileSync(index,html.replace(/\?v=\d+/, '?v='+Date.now()));
+console.log('Verified byte-for-byte:',parts.map(x=>x.length));

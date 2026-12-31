@@ -79,18 +79,29 @@ function fail(error){
   el('message').textContent='Game could not load. Refresh to retry. '+error;
   el('message').hidden=false;
 }
-const asset=suffix=>'Build/Web-GitHub.'+suffix+'?v=1798693889';
+const asset=suffix=>'Build/Web-GitHub.'+suffix+'?v=1798729536931';
 const config={
-  dataUrl:asset('data.unityweb'),frameworkUrl:asset('framework.js.unityweb'),codeUrl:asset('wasm.unityweb'),
+  frameworkUrl:asset('framework.js.unityweb'),codeUrl:asset('wasm.unityweb'),
   streamingAssetsUrl:'StreamingAssets',companyName:'Godfrey Games',
-  productName:'Mana-Festo - Production',productVersion:'1.16',
+  productName:'Mana-Festo - Production',productVersion:'1.17',
   showBanner:(msg,type)=>type==='error'?fail(msg):console.warn(msg)
 };
 const loader=document.createElement('script');
 loader.src=asset('loader.js');
 loader.onerror=()=>fail('Unity loader unavailable.');
+async function loadGameData(){
+  const pieces=[];
+  for(const i of [0,1]){
+    el('status').textContent='Downloading game data '+(i+1)+' of 2';
+    const response=await fetch(asset('data.unityweb.part'+i));
+    if(!response.ok)throw Error('Game data part '+(i+1)+' returned HTTP '+response.status);
+    pieces.push(await response.blob());
+  }
+  return URL.createObjectURL(new Blob(pieces,{type:'application/octet-stream'}));
+}
 loader.onload=async()=>{
   try{
+    config.dataUrl=await loadGameData();
     await createUnityInstance(canvas,config,p=>{
       document.querySelector('progress').value=p;
       el('status').textContent='Loading Mana-Festo  '+Math.round(p*100)+'%';
@@ -98,6 +109,7 @@ loader.onload=async()=>{
     el('loading').hidden=true;
     canvas.focus({preventScroll:true});
   }catch(e){fail(e)}
+  finally{if(config.dataUrl)URL.revokeObjectURL(config.dataUrl)}
 };
 document.body.appendChild(loader);
 </script>
