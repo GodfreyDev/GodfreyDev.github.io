@@ -79,11 +79,11 @@ function fail(error){
   el('message').textContent='Game could not load. Refresh to retry. '+error;
   el('message').hidden=false;
 }
-const asset=suffix=>'Build/Web-GitHub.'+suffix+'?v=1798739137';
+const asset=suffix=>'Build/Web-GitHub.'+suffix+'?v=1798783331';
 const config={
   frameworkUrl:asset('framework.js.unityweb'),codeUrl:asset('wasm.unityweb'),
   streamingAssetsUrl:'StreamingAssets',companyName:'Godfrey Games',
-  productName:'Mana-Festo - Production',productVersion:'1.17',
+  productName:'Mana-Festo - Production',productVersion:'1.18',
   showBanner:(msg,type)=>type==='error'?fail(msg):console.warn(msg)
 };
 const loader=document.createElement('script');
